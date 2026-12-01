@@ -57,6 +57,67 @@ card instead of sending it. The card's shape is the interface between the
 reviewer and the team — it should be readable in the 5 seconds someone
 gives a notification.
 
+### Sample payload: two findings
+
+This is the card for the demo run — PR 42 in `demo/billing-service`,
+reviewing `data/sample_diff.diff`. It is the payload production posts to
+a Teams webhook; every field maps 1:1 to a `TeamsCard` (`repo`,
+`pr_number`, `title`, `result`).
+
+```json
+{
+  "@type": "MessageCard",
+  "@context": "https://schema.org/extensions",
+  "themeColor": "C00000",
+  "summary": "PR review: demo/billing-service#42 — Add invoice discount endpoint",
+  "sections": [
+    {
+      "activityTitle": "PR review: demo/billing-service#42",
+      "activitySubtitle": "Add invoice discount endpoint",
+      "facts": [
+        { "name": "Result", "value": "2 critical issues found" },
+        { "name": "Diff truncated", "value": "No" }
+      ],
+      "text": "- Line 8: hardcoded secret committed in source.\n- Line 14: SQL built with string interpolation (injection risk)."
+    }
+  ]
+}
+```
+
+The two findings are the only two critical issues in the sample diff.
+The missing test and the vague variable name in the same diff are
+deliberately absent — they are non-critical, so they never reach the
+card. The `text` lines are the review result verbatim, so what the card
+says is exactly what the reviewer found, with nothing paraphrased away.
+
+### Sample payload: clean PR
+
+When the review finds nothing critical, the card says so plainly instead
+of staying silent — silence is ambiguous, a clean card is a record:
+
+```json
+{
+  "@type": "MessageCard",
+  "@context": "https://schema.org/extensions",
+  "themeColor": "0078D4",
+  "summary": "PR review: demo/billing-service#42 — Add invoice discount endpoint",
+  "sections": [
+    {
+      "activityTitle": "PR review: demo/billing-service#42",
+      "activitySubtitle": "Add invoice discount endpoint",
+      "facts": [
+        { "name": "Result", "value": "No critical issues found" },
+        { "name": "Diff truncated", "value": "No" }
+      ]
+    }
+  ]
+}
+```
+
+The colour is the only thing that changes with the outcome (red for
+findings, blue for clean) — the shape stays the same, so the team learns
+one layout and reads it at a glance either way.
+
 ## 6. What production adds
 
 - **A model behind the review:** the rules here are stand-ins for a model
